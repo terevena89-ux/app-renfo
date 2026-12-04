@@ -1,5 +1,10 @@
 # Renfo — journal des nouveautés
 
+## 0.3.1 — 2026-12-04
+- Réseau faible : l’appli s’ouvre sur sa copie de secours au bout de 3 s au lieu de charger sans fin.
+- Quitter une fiche modifiée (retour, croix, toucher à côté) demande « Enregistrer / Ne pas enregistrer / Continuer à modifier ».
+- Touche retour d’Android : ferme d’abord la fenêtre ouverte (fiche, menu, Notes…), puis remonte jusqu’à l’accueil.
+
 ## 0.3.0 — 2026-11-25
 - Dessins d'exercices (Open Exercise Art, CC BY-SA 4.0) : petit dessin dans chaque carte et dans la liste, d'une seule couleur qui suit le thème.
 - Les 15 exercices de départ reçoivent leur dessin tout seuls ; dans la fiche, « Dessin » ouvre une grille de 203 mouvements (poids du corps, élastique, haltères) avec recherche en français, ou « Aucun ».

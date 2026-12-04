@@ -1,10 +1,10 @@
 // Service worker : copie des fichiers pour marcher hors ligne.
 // À CHAQUE NOUVELLE VERSION : changer le numéro ci-dessous.
-const CACHE = "renfo-v0.3.0";
+const CACHE = "renfo-v0.3.1";
 const DESSINS = "renfo-dessins";
 
 const FICHIERS = [
-  "./", "index.html", "style.css", "app.js", "dessins.js", "champs-mobile.js", "notes-idees.js", "excel-style.js",
+  "./", "index.html", "style.css", "app.js", "dessins.js", "champs-mobile.js", "notes-idees.js", "garde-fiche.js", "excel-style.js",
   "manifest.json", "icones/icone.svg", "icones/icone-192.png"
 ];
 
@@ -35,8 +35,7 @@ self.addEventListener("fetch", e => {
   if (url.hostname === "cdnjs.cloudflare.com") {
     e.respondWith(
       caches.match(req).then(copie => copie || fetch(req).then(rep => {
-        const clone = rep.clone();
-        caches.open(CACHE).then(c => c.put(req, clone));
+        if (rep.ok) { const clone = rep.clone(); caches.open(DESSINS).then(c => c.put(req, clone)); }   // kept across versions
         return rep;
       }))
     );
@@ -55,14 +54,19 @@ self.addEventListener("fetch", e => {
   }
 
   // App files: network first, copy as offline fallback.
+  // Weak network: after 3 s serve the copy, otherwise endless loading.
   // (req.url, not req: navigation requests can't be modified)
   if (url.origin === location.origin) {
-    e.respondWith(
-      fetch(req.url, { cache: "no-cache" }).then(rep => {
+    const reseau = fetch(req.url, { cache: "no-cache" }).then(rep => {
+      if (!url.search && rep.ok) {
         const clone = rep.clone();
         caches.open(CACHE).then(c => c.put(req, clone));
-        return rep;
-      }).catch(() => caches.match(req, { ignoreSearch: true }))
-    );
+      }
+      return rep;
+    });
+    const copie = () => caches.match(req, { ignoreSearch: true });
+    const attente = new Promise(ok => setTimeout(ok, 3000)).then(copie).then(c => c || reseau);
+    e.respondWith(Promise.race([reseau, attente]).catch(() => copie().then(c => c || Response.error())));
+    e.waitUntil(reseau.catch(() => {}));
   }
 });

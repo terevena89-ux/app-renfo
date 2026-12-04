@@ -5,7 +5,7 @@
 import { chargerExcelJS, ajouterFeuille, telechargerClasseur, lireClasseur, lireFeuille } from "./excel-style.js";
 import { DESSINS, DESSIN_DEPART } from "./dessins.js";
 
-const VERSION = "0.3.0";
+const VERSION = "0.3.1";
 const CLE_DONNEES = "renfo-donnees";
 const CLE_FEELING = "renfo-feeling";
 const DUREE_APPUI = 550; // ms d'appui long pour valider
@@ -357,7 +357,7 @@ let ignorerPop = false; // history.back() done by fermerFiche itself
 addEventListener("popstate", () => {
   if (ignorerPop) { ignorerPop = false; return; }
   if (!$("voile-dessins").hidden) { fermerDessins(true); return; }
-  if (!$("voile-fiche").hidden) { fermerFiche(true); return; }
+  if (!$("voile-fiche").hidden) { quitterFiche(true); return; }
   if (pile.length > 1) pile.pop();
   montrer(pile[pile.length - 1]);
   if (pile.length === 1) afficherJour();
@@ -402,6 +402,7 @@ function ouvrirFiche(id) {
   puces();
   $("voile-fiche").hidden = false;
   history.pushState({ fiche: true }, "");
+  photoFiche = photoF();
   if (!id) setTimeout(() => $("f-nom").focus(), 50);
 }
 function puces() {
@@ -420,8 +421,19 @@ function fermerFiche(fromHistory) {
   $("voile-fiche").hidden = true;
   if (!fromHistory) { ignorerPop = true; history.back(); }
 }
-$("fiche-fermer").addEventListener("click", () => fermerFiche());
-$("voile-fiche").addEventListener("pointerdown", e => { if (e.target === e.currentTarget) fermerFiche(); });
+// Retour, croix ou fond : si on a changé quelque chose, on demande (fromHistory : la page est déjà partie, on la remet)
+let photoFiche = "";
+const photoF = () => GardeFiche.photo($("fiche"), ficheDessin);
+function quitterFiche(fromHistory) {
+  if (photoF() === photoFiche) { fermerFiche(fromHistory); return; }
+  if (fromHistory) history.pushState({ fiche: true }, "");
+  GardeFiche.demander().then(r => {
+    if (r === "enregistrer") $("fiche").requestSubmit();
+    else if (r === "jeter") fermerFiche();
+  });
+}
+$("fiche-fermer").addEventListener("click", () => quitterFiche());
+$("voile-fiche").addEventListener("pointerdown", e => { if (e.target === e.currentTarget) quitterFiche(); });
 $("btn-plus").addEventListener("click", () => { $("menu-plus").hidden = !$("menu-plus").hidden; });
 
 $("fiche").addEventListener("submit", e => {
