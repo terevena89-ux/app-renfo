@@ -1,10 +1,10 @@
 // Service worker : copie des fichiers pour marcher hors ligne.
 // À CHAQUE NOUVELLE VERSION : changer le numéro ci-dessous.
-const CACHE = "renfo-v0.3.1";
+const CACHE = "renfo-v0.3.2";
 const DESSINS = "renfo-dessins";
 
 const FICHIERS = [
-  "./", "index.html", "style.css", "app.js", "dessins.js", "champs-mobile.js", "notes-idees.js", "garde-fiche.js", "excel-style.js",
+  "./", "index.html", "style.css", "app.js", "dessins.js", "champs-mobile.js", "notes-idees.js", "reglages-communs.js", "CHANGELOG.md", "garde-fiche.js", "excel-style.js",
   "manifest.json", "icones/icone.svg", "icones/icone-192.png"
 ];
 

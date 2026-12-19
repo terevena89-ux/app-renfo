@@ -5,10 +5,12 @@
 import { chargerExcelJS, ajouterFeuille, telechargerClasseur, lireClasseur, lireFeuille } from "./excel-style.js";
 import { DESSINS, DESSIN_DEPART } from "./dessins.js";
 
-const VERSION = "0.3.1";
+const VERSION = "0.3.2";
 const CLE_DONNEES = "renfo-donnees";
 const CLE_FEELING = "renfo-feeling";
-const DUREE_APPUI = 550; // ms d'appui long pour valider
+// Durée de l'appui long pour valider (réglage Court / Normal / Long, en ms)
+const DUREES_APPUI = { court: 350, normal: 550, long: 900 };
+const dureeAppui = () => DUREES_APPUI[feeling.appui] || 550;
 const $ = id => document.getElementById(id);
 const JOURS_COURTS = ["D", "L", "M", "M", "J", "V", "S"]; // index = getDay()
 
@@ -53,7 +55,7 @@ function sauver() {
   catch (e) { message("Enregistrement impossible (mémoire pleine ?)"); }
 }
 
-const feeling = Object.assign({ theme: "auto", animations: "completes", son: "oui", vibration: "oui" }, lireJSON(CLE_FEELING));
+const feeling = Object.assign({ theme: "auto", animations: "completes", son: "oui", vibration: "oui", appui: "normal", confettis: "oui", ecranAllume: "non" }, lireJSON(CLE_FEELING));
 function changerReglage(cle, val) { feeling[cle] = val; try { localStorage.setItem(CLE_FEELING, JSON.stringify(feeling)); } catch (e) {} }
 
 const moinsAnimTel = matchMedia("(prefers-reduced-motion: reduce)");
@@ -145,6 +147,7 @@ function serie() {
 let derniereSerie = null;
 
 function afficherJour(vient) {
+  ReglagesCommuns.ecranAllume(false);   // rallumé plus bas si une séance est en cours
   const maintenant = new Date();
   $("date-jour").textContent = maintenant.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
 
@@ -175,6 +178,8 @@ function afficherJour(vient) {
     return;
   }
   const j = programmeDuJour();
+  // Réglage « Écran allumé » : seulement pendant une séance pas finie
+  ReglagesCommuns.ecranAllume(feeling.ecranAllume === "oui" && !!j && !jourFait(j));
   if (!j) { afficherChoix(zone); return; }
   zone.innerHTML = j.ids.map((id, i) => {
     const e = exo(id), fait = j.faits.includes(id);
@@ -249,12 +254,12 @@ $("programme").addEventListener("pointerdown", e => {
   appui = { carte, x: e.clientX, y: e.clientY, debut: performance.now(), retour: carte.classList.contains("fait") };
   if (appui.retour) carte.classList.remove("fait"); // show the gauge draining back
   // Timer decides, rAF only draws (rAF can be throttled).
-  appui.minuteur = setTimeout(() => { const a = appui; appui = null; cancelAnimationFrame(a.raf); terminerAppui(a); }, DUREE_APPUI);
+  appui.minuteur = setTimeout(() => { const a = appui; appui = null; cancelAnimationFrame(a.raf); terminerAppui(a); }, dureeAppui());
   boucleAppui();
 });
 function boucleAppui() {
   if (!appui) return;
-  const p = Math.min(1, (performance.now() - appui.debut) / DUREE_APPUI);
+  const p = Math.min(1, (performance.now() - appui.debut) / dureeAppui());
   appui.carte.style.setProperty("--jauge", appui.retour ? 1 - p : p);
   appui.raf = requestAnimationFrame(boucleAppui);
 }
@@ -317,7 +322,7 @@ function son(rang, complet) {
 }
 
 function feter() {
-  if (animSimples()) return;
+  if (animSimples() || feeling.confettis === "non") return;
   const c = $("confettis"), ctx = c.getContext("2d");
   c.hidden = false;
   const r = devicePixelRatio || 1;
@@ -365,8 +370,6 @@ addEventListener("popstate", () => {
 document.querySelectorAll("[data-retour]").forEach(b => b.addEventListener("click", () => history.back()));
 $("btn-reglages").addEventListener("click", () => { afficherReglages(); aller("ecran-reglages"); });
 $("btn-exercices").addEventListener("click", () => { afficherListe(); aller("ecran-exercices"); });
-$("voir-exercices").addEventListener("click", () => { afficherListe(); aller("ecran-exercices"); });
-$("voir-theme").addEventListener("click", () => aller("ecran-theme"));
 
 // ---------- 9. Liste des exercices ----------
 const zones = () => [...new Set(donnees.exercices.map(e => e.zone).filter(Boolean))].sort((a, b) => a.localeCompare(b, "fr"));
@@ -502,14 +505,49 @@ function message(texte, bouton, action) {
 }
 
 // ---------- 12. Réglages ----------
+// Écran dessiné par reglages-communs.js (même ordre partout), avec les classes de Renfo
+ReglagesCommuns.init({
+  appli: "app-renfo", nom: "Renfo", version: VERSION,
+  classes: { titre: "", groupe: "bloc", ligne: "ligne", segments: "segments", boutons: "ligne deux", bouton: "btn",
+    tete: "tete", teteTitre: "", retour: "ico", panneau: "panneau-rc" },
+  icone: nom => nom === "chevron" ? `<svg class="ic"><use href="#i-suite"/></svg>` : "",
+  theme: { lire: () => feeling.theme, changer: v => { changerReglage("theme", v); window.appliquerTheme(v); } },
+  notes: () => NotesIdees.ouvrir(donnees.idees, texte => { donnees.idees = texte; sauver(); }),
+  excel: { exporter: exporterExcel, importer: () => $("fichier-import").click() },
+  reinit: { cles: [CLE_FEELING] },
+  aPropos: [{ element: $("bloc-credits") }]
+});
+// Réglages oui/non gardés en texte ("oui" / "non") depuis la v0.1
+const ouiNon = (nom, cle, apres = () => {}) => ({ nom, interrupteur: true, lire: () => feeling[cle] === "oui",
+  changer: v => { changerReglage(cle, v ? "oui" : "non"); apres(); } });
 function afficherReglages() {
   // Monday first, like a French calendar.
   $("jours-repos").innerHTML = [1, 2, 3, 4, 5, 6, 0].map(n =>
     `<button data-jour="${n}" aria-pressed="${donnees.repos.includes(n)}">${JOURS_COURTS[n]}</button>`).join("");
-  document.querySelectorAll(".segments[data-reglage]").forEach(s =>
-    s.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.val === feeling[s.dataset.reglage])));
-  document.querySelectorAll("[data-theme-choix]").forEach(b => b.setAttribute("aria-pressed", b.dataset.themeChoix === feeling.theme));
-  $("theme-actuel").textContent = { auto: "Auto", clair: "Clair", sombre: "Sombre" }[feeling.theme];
+  if ($("reglages-communs").contains(document.activeElement)) return;   // pas pendant une saisie
+  ReglagesCommuns.dessiner($("reglages-communs"), {
+    avant: [
+      { titre: "Programme", lignes: [
+        { nom: "Jours de repos", valeur: "" },
+        { element: $("bloc-repos") },
+        { nom: "Exercices", ouvrir: () => { afficherListe(); aller("ecran-exercices"); } }
+      ] },
+      { titre: "Séance", lignes: [
+        { nom: "Exercices par séance", nombre: { min: 2, max: 6 }, lire: () => donnees.nbSeance || 3,
+          changer: v => { donnees.nbSeance = v; choix.n = v; sauver(); } },
+        { nom: "Appui pour valider", choix: [["court", "Court"], ["normal", "Normal"], ["long", "Long"]],
+          lire: () => feeling.appui, changer: v => changerReglage("appui", v) },
+        ouiNon("Confettis", "confettis"),
+        ouiNon("Écran allumé", "ecranAllume")
+      ] }
+    ],
+    affichage: [
+      { nom: "Animations", choix: [["completes", "Complètes"], ["simples", "Simples"]], lire: () => feeling.animations,
+        changer: v => { changerReglage("animations", v); appliquerAnimations(); } },
+      ouiNon("Son", "son"),
+      navigator.vibrate ? ouiNon("Vibration", "vibration") : null
+    ]
+  });
 }
 $("jours-repos").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
@@ -517,23 +555,10 @@ $("jours-repos").addEventListener("click", e => {
   donnees.repos = donnees.repos.includes(n) ? donnees.repos.filter(x => x !== n) : [...donnees.repos, n];
   sauver(); afficherReglages();
 });
-document.querySelectorAll(".segments[data-reglage]").forEach(s => s.addEventListener("click", e => {
-  const b = e.target.closest("button"); if (!b) return;
-  changerReglage(s.dataset.reglage, b.dataset.val);
-  appliquerAnimations(); afficherReglages();
-}));
-$("choix-theme").addEventListener("click", e => {
-  const b = e.target.closest("[data-theme-choix]"); if (!b) return;
-  changerReglage("theme", b.dataset.themeChoix);
-  window.appliquerTheme(b.dataset.themeChoix);
-  afficherReglages();
-});
-$("ouvrir-notes").addEventListener("click", () => {
-  NotesIdees.ouvrir(donnees.idees, texte => { donnees.idees = texte; sauver(); });
-});
 
 // ---------- 13. Excel ----------
-$("btn-exporter").addEventListener("click", async () => {
+// Appelé par Réglages › Données (et le rappel de sauvegarde) : true si le fichier est parti
+async function exporterExcel() {
   try {
     const ExcelJS = await chargerExcelJS();
     const c = new ExcelJS.Workbook();
@@ -555,10 +580,10 @@ $("btn-exporter").addEventListener("click", async () => {
     ajouterFeuille(c, "Repos", [{ header: "Jour de repos", key: "j", width: 16 }],
       donnees.repos.map(n => ({ j: ["Dimanche", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"][n] })));
     await telechargerClasseur(c, "renfo");
-  } catch (e) { message(e.message); }
-});
+    return true;
+  } catch (e) { message(e.message); return false; }
+}
 
-$("btn-importer").addEventListener("click", () => $("fichier-import").click());
 $("fichier-import").addEventListener("change", async e => {
   const f = e.target.files[0]; e.target.value = "";
   if (!f) return;
@@ -611,7 +636,6 @@ document.addEventListener("visibilitychange", () => {
 });
 moinsAnimTel.addEventListener("change", appliquerAnimations);
 
-$("version").textContent = VERSION;
 appliquerAnimations();
 sauver();
 afficherJour();

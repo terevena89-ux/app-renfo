@@ -203,4 +203,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
 :root.simple *, :root.simple *::before { animation: none !important; transition: none !important; }
 
 /* Modules communs (champs-mobile.js, notes-idees.js) */
-.pm-voile, .ni-ecran { --pm-fond: var(--carte); --pm-texte: var(--encre); --pm-discret: var(--discret); --pm-trait: var(--fin); --pm-accent: var(--accent); --pm-champ: var(--fond); --pm-appui: var(--fin); --pm-police: var(--police); }
+.pm-voile, .ni-ecran, .rc-zone, .rc-ecran, .rc-bulle { --pm-fond: var(--carte); --pm-texte: var(--encre); --pm-discret: var(--discret); --pm-trait: var(--fin); --pm-accent: var(--accent); --pm-champ: var(--fond); --pm-appui: var(--fin); --pm-police: var(--police); --rc-fond: var(--fond); }
+/* Écrans Thème / Nouveautés du module : même cadre que les écrans de l'appli */
+.panneau-rc { max-width: 560px; margin: 0 auto; padding: 0 12px 16px; }
+.panneau-rc .tete h2 { flex: 1; margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -.01em; }
+.credits { font-size: 12px; color: var(--discret); line-height: 1.4; }
+.ligne > .rc-valeur, .ligne > .rc-bascule { flex: none; }   /* sinon étirés par « .ligne > span » */

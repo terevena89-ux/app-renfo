@@ -60,49 +60,13 @@
     <h1>Réglages</h1>
   </header>
 
-  <h2>Programme</h2>
-  <div class="bloc">
-    <div class="ligne"><span>Jours de repos</span></div>
-    <div class="ligne"><div id="jours-repos" class="jours"></div></div>
-    <button class="ligne lien" id="voir-exercices"><span>Exercices</span><svg class="ic"><use href="#i-suite"/></svg></button>
-  </div>
-
-  <h2>Affichage</h2>
-  <div class="bloc">
-    <button class="ligne lien" id="voir-theme"><span>Thème</span><em id="theme-actuel"></em><svg class="ic"><use href="#i-suite"/></svg></button>
-    <div class="ligne"><span>Animations</span>
-      <div class="segments" data-reglage="animations"><button data-val="completes">Complètes</button><button data-val="simples">Simples</button></div></div>
-    <div class="ligne"><span>Son</span>
-      <div class="segments" data-reglage="son"><button data-val="oui">Oui</button><button data-val="non">Non</button></div></div>
-    <div class="ligne"><span>Vibration</span>
-      <div class="segments" data-reglage="vibration"><button data-val="oui">Oui</button><button data-val="non">Non</button></div></div>
-  </div>
-
-  <h2>Données</h2>
-  <div class="bloc">
-    <div class="ligne deux">
-      <button class="btn" id="btn-exporter"><svg class="ic"><use href="#i-exporter"/></svg>Exporter</button>
-      <button class="btn" id="btn-importer"><svg class="ic"><use href="#i-importer"/></svg>Importer</button>
-      <input type="file" id="fichier-import" accept=".xlsx" hidden>
-    </div>
-    <button class="ligne lien" id="ouvrir-notes"><span>Notes</span><svg class="ic"><use href="#i-suite"/></svg></button>
-  </div>
-
-  <div class="version">Version <span id="version"></span><br>
-    Dessins : <a href="https://github.com/AlexMollard/Open-Exercise-Art" target="_blank" rel="noopener">Open Exercise Art</a> / Alex Mollard,
-    <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr" target="_blank" rel="noopener">CC BY-SA 4.0</a></div>
-</section>
-
-<!-- ============ THÈME ============ -->
-<section id="ecran-theme" class="ecran" hidden>
-  <header class="tete">
-    <button class="ico" data-retour aria-label="Retour"><svg class="ic"><use href="#i-retour"/></svg></button>
-    <h1>Thème</h1>
-  </header>
-  <div class="bloc" id="choix-theme">
-    <button class="ligne lien" data-theme-choix="auto"><span>Auto</span><svg class="ic coche"><use href="#i-coche"/></svg></button>
-    <button class="ligne lien" data-theme-choix="clair"><span>Clair</span><svg class="ic coche"><use href="#i-coche"/></svg></button>
-    <button class="ligne lien" data-theme-choix="sombre"><span>Sombre</span><svg class="ic coche"><use href="#i-coche"/></svg></button>
+  <!-- Rempli par reglages-communs.js : sections de l'appli puis Affichage › Données › À propos -->
+  <div id="reglages-communs"></div>
+  <div hidden>
+    <div class="ligne" id="bloc-repos"><div id="jours-repos" class="jours"></div></div>
+    <div class="ligne credits" id="bloc-credits"><span>Dessins : <a href="https://github.com/AlexMollard/Open-Exercise-Art" target="_blank" rel="noopener">Open Exercise Art</a> / Alex Mollard,
+      <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr" target="_blank" rel="noopener">CC BY-SA 4.0</a></span></div>
+    <input type="file" id="fichier-import" accept=".xlsx" hidden>
   </div>
 </section>
 
@@ -165,6 +129,7 @@
 <script src="champs-mobile.js"></script>
 <script src="garde-fiche.js"></script>
 <script src="notes-idees.js"></script>
+<script src="reglages-communs.js"></script>
 <script type="module" src="app.js"></script>
 </body>
 </html>

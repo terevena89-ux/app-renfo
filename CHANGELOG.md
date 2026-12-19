@@ -1,5 +1,12 @@
 # Renfo — journal des nouveautés
 
+## 0.3.2 — 2026-12-18
+- Réglages dans l’ordre commun à toutes mes applis : Programme, Séance, puis Affichage › Données › À propos.
+- Séance : nombre d’exercices proposé par défaut (2 à 6), durée de l’appui pour valider (Court / Normal / Long), confettis oui / non, écran qui reste allumé pendant une séance pas finie.
+- Son et Vibration en interrupteurs ; Thème sur son propre écran.
+- Données : rappel de sauvegarde Excel (Jamais / 2 sem. / 1 mois) avec la date de la dernière sauvegarde.
+- À propos : version, Nouveautés (ce journal), crédits des dessins, Réinitialiser cet appareil.
+
 ## 0.3.1 — 2026-12-04
 - Réseau faible : l’appli s’ouvre sur sa copie de secours au bout de 3 s au lieu de charger sans fin.
 - Quitter une fiche modifiée (retour, croix, toucher à côté) demande « Enregistrer / Ne pas enregistrer / Continuer à modifier ».
