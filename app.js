@@ -5,7 +5,7 @@
 import { chargerExcelJS, ajouterFeuille, telechargerClasseur, lireClasseur, lireFeuille } from "./excel-style.js";
 import { DESSINS, DESSIN_DEPART } from "./dessins.js";
 
-const VERSION = "0.3.2";
+const VERSION = "0.3.3";
 const CLE_DONNEES = "renfo-donnees";
 const CLE_FEELING = "renfo-feeling";
 // Durée de l'appui long pour valider (réglage Court / Normal / Long, en ms)

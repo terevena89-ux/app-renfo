@@ -1,5 +1,8 @@
 # Renfo — journal des nouveautés
 
+## 0.3.3 — 2026-12-26
+- Corrigé : l’appli ne s’ouvrait plus sans réseau après la mise à jour d’une autre appli. Chacune ne supprime plus que ses propres anciennes copies.
+
 ## 0.3.2 — 2026-12-18
 - Réglages dans l’ordre commun à toutes mes applis : Programme, Séance, puis Affichage › Données › À propos.
 - Séance : nombre d’exercices proposé par défaut (2 à 6), durée de l’appui pour valider (Court / Normal / Long), confettis oui / non, écran qui reste allumé pendant une séance pas finie.

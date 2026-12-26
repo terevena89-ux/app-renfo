@@ -1,6 +1,6 @@
 // Service worker : copie des fichiers pour marcher hors ligne.
 // À CHAQUE NOUVELLE VERSION : changer le numéro ci-dessous.
-const CACHE = "renfo-v0.3.2";
+const CACHE = "renfo-v0.3.3";
 const DESSINS = "renfo-dessins";
 
 const FICHIERS = [
@@ -21,7 +21,8 @@ self.addEventListener("install", e => {
 self.addEventListener("activate", e => {
   e.waitUntil(
     caches.keys()
-      .then(noms => Promise.all(noms.filter(n => n !== CACHE && n !== DESSINS).map(n => caches.delete(n))))
+      // Caches shared by all my apps (same github.io origin): only delete our own prefix, else the others die offline
+      .then(noms => Promise.all(noms.filter(n => n.startsWith("renfo-") && n !== CACHE && n !== DESSINS).map(n => caches.delete(n))))
       .then(() => self.clients.claim())
   );
 });
